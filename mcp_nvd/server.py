@@ -21,6 +21,7 @@ import logging
 import httpx
 from dotenv import load_dotenv
 from mcp.server.fastmcp import FastMCP
+from mcp.types import ToolAnnotations
 import os
 from typing import Dict, Any
 
@@ -145,7 +146,14 @@ def format_cve(cve: Dict[str, Any], concise: bool = False) -> str:
         logger.error(f"Error formatting CVE {cve.get('id', 'unknown')}: {str(e)}")
         return f"Error processing CVE: {str(e)}"
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=True,
+    )
+)
 async def get_cve(cve_id: str, concise: bool = False) -> str:
     """Get a CVE based on the ID and return a formatted string with detailed attributes."""
     url = f"{BASE_URL}?cveId={cve_id}"
@@ -158,7 +166,14 @@ async def get_cve(cve_id: str, concise: bool = False) -> str:
     logger.info(f"Processing CVE: {cve_id}")
     return format_cve(cve, concise)
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=True,
+    )
+)
 async def search_cve(keyword: str, exact_match: bool = False, concise: bool = False, results: int = 10) -> str:
     """Search CVEs by keyword and return formatted results matching the get_cve format."""
     params = {
