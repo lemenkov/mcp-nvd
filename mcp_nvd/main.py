@@ -36,7 +36,7 @@ def main():
     parser = argparse.ArgumentParser(description="mcp-nvd: MCP server for NVD API")
     parser.add_argument(
         "--transport",
-        choices=["stdio", "sse"],
+        choices=["stdio", "sse", "streamable-http"],
         default="stdio",
         help="Transport protocol to use (stdio or sse)"
     )
@@ -55,6 +55,10 @@ def main():
 
     # Handle the transport mode
     if args.transport == "stdio":
+        mcp.run(transport=args.transport)
+    elif args.transport == "streamable-http":
+        mcp.settings.host = args.host
+        mcp.settings.port = args.port
         mcp.run(transport=args.transport)
     else:  # sse mode
         mcp_server = mcp._mcp_server  # noqa: WPS437
